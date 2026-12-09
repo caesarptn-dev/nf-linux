@@ -4,15 +4,19 @@ set -x
 ROOT=$PWD; OUT=$ROOT/out; mkdir -p $OUT; W=$ROOT/work; mkdir -p $W; cd $W
 export ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-
 git clone --filter=blob:none --no-checkout https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git linux || exit 1
-(cd linux && git checkout -q master) || exit 1
+(cd linux && git checkout -q v6.18-rc1) || exit 1
 git clone --depth 1 https://github.com/ivoszbg/uniLoader || exit 1
 cd linux
 git config user.email a@b.c; git config user.name ci
 # Exynos8890 pieces still on the mailing list (best effort; skipped ones logged)
-for id in 20251017161334.1295955-1-ivo.ivanov.ivanov1@gmail.com \
-          20250914150321.2632019-1-ivo.ivanov.ivanov1@gmail.com; do
+G=ivo.ivanov.ivanov1@gmail.com
+for id in 20250914112942.2604194-2-$G 20250914114457.2610013-2-$G 20250914122116.2616801-2-$G 20250914124227.2619925-2-$G \
+          20250914131452.2622609-1-$G 20250914131620.2622667-1-$G 20250914131848.2622817-1-$G 20250914132033.2622886-1-$G \
+          20250914132201.2622955-1-$G 20250914132339.2623006-1-$G 20250914134458.2624176-2-$G 20250914135652.2626066-1-$G \
+          20250914145555.2631595-2-$G 20251017161334.1295955-1-$G 20250914150321.2632019-1-$G; do
+  echo "### $id" >> $OUT/am.log
   b4 am -o $W/p -s $id >> $OUT/b4.log 2>&1
-  for m in $W/p/*.mbx; do [ -f "$m" ] || continue; git am -3 "$m" >> $OUT/am.log 2>&1 || { echo "FAILED $m" >> $OUT/am.log; git am --abort; }; done
+  for m in $W/p/*.mbx; do [ -f "$m" ] || continue; git am -3 "$m" >> $OUT/am.log 2>&1 && echo "APPLIED $id" >> $OUT/am.log || { echo "FAILED $id" >> $OUT/am.log; git am --abort; }; done
   rm -rf $W/p
 done
 ls arch/arm64/boot/dts/exynos/ | grep 8890 > $OUT/dts_present.log
@@ -40,7 +44,7 @@ blk=m.group(0).replace('HEROLTE','GRACERLTE').replace('herolte','gracerlte')
 s=s.replace(m.group(0),m.group(0)+blk); open(p,'w').write(s)
 PY
 sed 's/HEROLTE/GRACERLTE/' configs/herolte_defconfig > configs/gracerlte_defconfig
-cp $W/Image blob/Image; cp $OUT/exynos8890-gracerlte.dtb blob/dtb
+cp $W/Image blob/Image; [ -f $OUT/exynos8890-gracerlte.dtb ] && cp $OUT/exynos8890-gracerlte.dtb blob/dtb || { echo NODTB > $OUT/uni.log; exit 0; }
 mkdir -p $W/rd/{proc,sys,dev,bin,sys/fs/pstore}; cp /usr/bin/busybox $W/rd/bin/busybox
 cat > $W/rd/init <<'INIT'
 #!/bin/busybox sh
