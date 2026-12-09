@@ -8,8 +8,8 @@ jobs:
       - name: Deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y gcc-aarch64-linux-gnu build-essential bc bison flex libssl-dev libelf-dev device-tree-compiler python3-pip git cpio lz4 xz-utils
-          pip install --break-system-packages b4 mkbootimg || pip install b4 mkbootimg
+          sudo apt-get install -y gcc-aarch64-linux-gnu build-essential bc bison flex libssl-dev libelf-dev device-tree-compiler python3-pip git cpio lz4 xz-utils busybox-static
+          pip install --break-system-packages b4 || pip install b4
       - name: Build
         run: bash scripts/build.sh
       - uses: actions/upload-artifact@v4
