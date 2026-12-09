@@ -1,0 +1,22 @@
+name: note-fe-mainline-boot
+on: [workflow_dispatch, push]
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu build-essential bc bison flex libssl-dev libelf-dev device-tree-compiler python3-pip git cpio lz4 xz-utils
+          pip install --break-system-packages b4 mkbootimg || pip install b4 mkbootimg
+      - name: Build
+        run: bash scripts/build.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: n935f-mainline
+          path: |
+            out/*.img
+            out/*.log
+            out/*.dtb
